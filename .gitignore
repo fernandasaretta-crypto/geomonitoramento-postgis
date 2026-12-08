@@ -1,0 +1,29 @@
+# Dados ficam fora do Git (pesados; baixados de novo pelos scripts)
+dados/
+*.tif
+*.tiff
+*.zip
+*.gpkg
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.sbn
+*.sbx
+
+# Senhas e configurações locais
+.env
+*.conf
+pgpass*
+
+# Projetos QGIS podem guardar usuário e senha do banco dentro do arquivo
+*.qgz
+*.qgs
+
+# Python e QGIS
+__pycache__/
+*.pyc
+*.qgz~
+*.qgs~
+.ipynb_checkpoints/
