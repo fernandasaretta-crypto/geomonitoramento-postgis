@@ -25,9 +25,9 @@ JOIN (SELECT DISTINCT ti, data_1, data_2 FROM monitoramento.deteccao_s2) p
 WHERE t.view_date::date > p.data_1 AND t.view_date::date <= p.data_2;
 CREATE INDEX ON analise.deter_periodo USING gist (geom);
 
--- 3. Resumo por TI e zona
-DROP TABLE IF EXISTS analise.comparacao_deter;
-CREATE TABLE analise.comparacao_deter AS
+-- 3. Resumo por TI e zona, sem filtro (a versão filtrada, analise.comparacao_deter, sai do script 12)
+DROP TABLE IF EXISTS analise.comparacao_deter_sem_filtro;
+CREATE TABLE analise.comparacao_deter_sem_filtro AS
 WITH det AS (
   SELECT terrai_nome, zona, count(*) AS manchas, ST_Union(geom) AS geom
   FROM analise.deteccao_zonas GROUP BY 1, 2
@@ -49,7 +49,7 @@ ORDER BY 1, 2;
 SELECT *,
        ha_s2 - ha_em_ambos    AS ha_so_s2,
        ha_deter - ha_em_ambos AS ha_so_deter
-FROM analise.comparacao_deter;
+FROM analise.comparacao_deter_sem_filtro;
 
 -- 4. Classes do DETER no período e quanto delas a detecção própria também pegou
 SELECT p.terrai_nome, p.classname, count(*) AS alertas,

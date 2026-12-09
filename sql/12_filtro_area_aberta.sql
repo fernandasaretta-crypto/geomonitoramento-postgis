@@ -34,7 +34,11 @@ SET tipo = CASE
   ELSE 'possivel_desmatamento_novo' END
 FROM analise.mascara_area_aberta a, analise.mascara_nao_floresta n;
 
--- Comparação com o DETER (classes de desmatamento) usando só os possíveis desmatamentos novos
+-- Comparação com o DETER (classes de desmatamento) usando só os possíveis desmatamentos novos.
+-- É a tabela de referência dos números do piloto; a versão sem filtro fica em
+-- analise.comparacao_deter_sem_filtro (script 11).
+DROP TABLE IF EXISTS analise.comparacao_deter;
+CREATE TABLE analise.comparacao_deter AS
 WITH det AS (
   SELECT terrai_nome, zona, count(*) AS manchas, ST_Union(geom) AS geom
   FROM analise.deteccao_zonas WHERE tipo = 'possivel_desmatamento_novo' GROUP BY 1, 2
@@ -51,6 +55,11 @@ FROM base.area_piloto a
 LEFT JOIN det USING (terrai_nome, zona)
 LEFT JOIN dtr USING (terrai_nome, zona)
 ORDER BY 1, 2;
+
+COMMENT ON TABLE analise.comparacao_deter IS
+  'Detecção Sentinel-2 (só possível desmatamento novo, após filtro PRODES) comparada ao DETER, classes de desmatamento';
+
+SELECT * FROM analise.comparacao_deter;
 
 -- Quanto da detecção caiu em cada tipo
 SELECT terrai_nome, tipo, count(*) AS manchas, round(sum(ST_Area(geom))::numeric / 10000, 1) AS ha
